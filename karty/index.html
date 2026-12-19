@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karty kierowców GT7</title>
+<meta name="theme-color" content="#e10600">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0f1114);--card:light-dark(#ffffff,#1a1d22);--ink:light-dark(#111317,#f1f2f4);--mute:light-dark(#5b616b,#9aa1ab);--line:light-dark(#e1e4e8,#2a2e35);--red:#e10600;--gold:#d4a017;--silver:#9ca3ad;--bronze:#b06a35;--ikon:#e10600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:0 14px 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding:28px 16px 22px}
+header .in{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:900;font-style:italic}
+header p{margin:6px 0 0;opacity:.92;font-size:16px}
+.kerb{height:12px;background:repeating-linear-gradient(90deg,var(--red) 0 28px,#fff 28px 56px)}
+</style>
+<header><div class="in"><h1>Karty kierowców</h1><p>Oceniaj ekipę od 1 do 5 gwiazdek. Oceny są anonimowe, a z nich wychodzi OVR każdego kierowcy.</p></div></header>
+<div class="kerb"></div>
+
+<main>
+<style>
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 10px;flex-wrap:wrap}
+.bar h2{margin:0;font-size:20px;font-weight:700}
+.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:15px}
+#add{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+#add.on{display:block}
+#add label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+#add .row{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;margin-bottom:12px}
+#add input{width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px}
+#add .acts{display:flex;gap:10px}
+#status{color:var(--mute);font-size:15px;padding:24px 4px;text-align:center}
+.note{font-size:13px;color:var(--mute);margin:18px 4px 0}
+</style>
+<div class="bar"><h2 id="count">Kierowcy</h2><button class="btn" id="openAdd" type="button">+ Dodaj kierowcę</button></div>
+<form id="add" autocomplete="off">
+  <div class="row">
+    <div><label for="fName">Ksywka / PSN</label><input id="fName" maxlength="32" required placeholder="np. Szybki_Maciek"></div>
+    <div><label for="fNum">Numer</label><input id="fNum" inputmode="numeric" maxlength="3" placeholder="7"></div>
+  </div>
+  <div class="acts"><button class="btn" type="submit">Dodaj</button><button class="btn ghost" type="button" id="cancelAdd">Anuluj</button></div>
+</form>
+
+<style>
+.drv{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.head{display:flex;align-items:center;gap:12px;width:100%;padding:12px;background:none;border:0;text-align:start}
+.ovr{flex:none;width:58px;height:64px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:26px;line-height:1;color:#111;background:var(--line)}
+.ovr small{display:block;font-size:11px;font-weight:700;letter-spacing:.02em}
+.t-bronze{background:var(--bronze);color:#fff}.t-silver{background:var(--silver);color:#111}.t-gold{background:var(--gold);color:#111}.t-ikon{background:#111;color:#fff;box-shadow:inset 0 0 0 3px var(--ikon)}
+.who{flex:1}
+.who b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.who b span{color:var(--red);font-style:italic;margin-inline-end:6px}
+.stars{color:var(--gold);font-size:17px;letter-spacing:1px}
+.stars i{font-style:normal;color:var(--line)}
+.meta{font-size:13px;color:var(--mute)}
+.chev{flex:none;width:12px;height:12px;border-right:3px solid var(--mute);border-bottom:3px solid var(--mute);transform:rotate(45deg);margin:0 8px 6px 0;transition:transform .2s}
+.drv.open .chev{transform:rotate(-135deg);margin-bottom:-6px}
+.body{display:none;padding:0 12px 14px;border-top:1px solid var(--line)}
+.drv.open .body{display:block}
+.sec{margin-top:14px}
+.sec h3{margin:0 0 8px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h3 em{font-style:normal;font-weight:900;font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+@media(max-width:420px){.stats{grid-template-columns:minmax(0,1fr)}}
+.st{display:grid;grid-template-columns:3.4em minmax(0,1fr) 2.2em;align-items:center;gap:8px;font-size:14px}
+.st b{font-weight:700}
+.st .tr{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.st .tr div{height:100%;background:var(--red);border-radius:4px}
+.st.vibe .tr div{background:var(--gold)}
+.st.foch .tr div{background:#7a7f88}
+.st span{text-align:end;font-weight:700}
+.st.na span{color:var(--mute);font-weight:400}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.rate{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.rate h3{margin:0 0 4px;font-size:17px}
+.crit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.crit .lab{flex:1 1 180px}
+.crit .lab b{display:block;font-size:15px}
+.crit .lab small{color:var(--mute);font-size:13px}
+.pick{display:flex}
+.pick button{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:var(--line);padding:0}
+.pick button.on{color:var(--gold)}
+.sub{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 0}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font-size:14px;color:var(--mute)}
+.del{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}
+.btn.warn{background:#111;color:#fff}
+</style>
+<div id="list"></div>
+<div id="status">Ładowanie kierowców…</div>
+<style>
+#adm{margin:22px 4px 0;font-size:14px}
+#adm .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px}
+#admForm{display:none;gap:10px;flex-wrap:wrap;align-items:center}
+#admForm.on{display:flex}
+#admForm input{min-height:44px;font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;width:140px}
+</style>
+<p class="note">Na stronie nikt nie widzi, kto komu ile dał. Każdy może zmienić tylko swoje oceny (oceny są przypisane do telefonu lub przeglądarki). OVR liczy się ze średnich wszystkich głosów: same piątki dają 99, same jedynki 40.</p>
+<div id="adm"><button type="button" class="lnk" id="admOpen">Tryb admina</button>
+<form id="admForm"><input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><button class="btn sm" type="submit">Wejdź</button><span class="msg" id="admMsg"></span></form></div>
+</main>
+
+<script>
+{
+const SPORT=[
+ {k:'TMP',n:'Tempo',d:'Tempo wyścigowe przez cały dystans',w:20},
+ {k:'KWA',n:'Kwalifikacje',d:'Jedno idealne kółko',w:10},
+ {k:'ATK',n:'Atak',d:'Wyprzedzanie i domykanie manewru',w:12.5},
+ {k:'OBR',n:'Obrona',d:'Czyste trzymanie pozycji',w:12.5},
+ {k:'CZY',n:'Czysta jazda',d:'Fair play, zero taranowania',w:15},
+ {k:'KON',n:'Konsekwencja',d:'Równe czasy, mało błędów',w:15},
+ {k:'PSY',n:'Psycha',d:'Jazda pod presją, powrót po błędzie',w:10},
+ {k:'STR',n:'Strategia',d:'Opony, paliwo, pit stopy',w:5}];
+const VIBE=[
+ {k:'GAD',n:'Gadka',d:'Jak się z nim gada na czacie',w:1},
+ {k:'FOCH',n:'Foszkowatość',d:'Jak bardzo się obraża (5 = mistrz focha)',w:1,inv:true}];
+const ALL=[...SPORT,...VIBE];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const scale=a=>Math.round(40+(a-1)*59/4);
+const tier=o=>o==null?'':o>=90?'t-ikon':o>=75?'t-gold':o>=65?'t-silver':'t-bronze';
+const API='https://script.google.com/macros/s/AKfycbym3oXWk-MqAQZXYSHabo3fVrr9MZMhLZlP-RprSBDcqbKvORa9Ms1x_Ku9edMh-Ysp/exec';
+async function run(fn,...a){
+  let res;
+  if(fn==='getData')res=await fetch(API+'?a=data&v='+encodeURIComponent(a[0]),{credentials:'omit'});
+  else{
+    const body={addDriver:{a:'add',name:a[0],num:a[1]},saveVote:{a:'vote',v:a[0],id:a[1],r:a[2]},checkPin:{a:'pin',pin:a[0]},deleteDriver:{a:'del',id:a[0],pin:a[1]}}[fn];
+    res=await fetch(API,{method:'POST',body:JSON.stringify(body),credentials:'omit'});
+  }
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.err||'Błąd');
+  return j.r;
+}
+
+function voterId(){
+  const make=()=>{const b=new Uint8Array(16);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')};
+  try{let v=localStorage.getItem('gt7voter');if(!v){v=make();localStorage.setItem('gt7voter',v)}return v}catch(e){return make()}
+}
+const me=voterId();
+let pin='';try{pin=sessionStorage.getItem('gt7pin')||''}catch(e){}
+let admin=false;
+
+let drivers=[],myVotes={},drafts={},open=new Set(),confirmDel=null,msgs={},loaded=false,busy=false;
+
+function stats(d){
+  const avg=d.avg||{};
+  const comb=list=>{let s=0,w=0;for(const c of list)if(avg[c.k]!=null){s+=(c.inv?6-avg[c.k]:avg[c.k])*c.w;w+=c.w}return w?s/w:null};
+  const sp=comb(SPORT),vb=comb(VIBE);
+  return {avg,voters:d.voters||0,sportAvg:sp,ovr:sp==null?null:scale(sp),vibe:vb==null?null:scale(vb)};
+}
+function starStr(a){if(a==null)return '';const f=Math.round(a);return '★'.repeat(f)+'<i>'+'★'.repeat(5-f)+'</i>'}
+function statRow(c,s,cls){
+  const a=s.avg[c.k];
+  return `<div class="st ${cls}${a==null?' na':''}"><b>${c.k}</b><div class="tr"><div style="width:${a==null?0:((a-1)/4*100).toFixed(0)}%"></div></div><span>${a==null?'–':scale(a)}</span></div>`;
+}
+function pickRow(id,c){
+  const cur=(drafts[id]||{})[c.k]||0;
+  let b='';for(let i=1;i<=5;i++)b+=`<button type="button" class="${i<=cur?'on':''}" data-a="star" data-id="${esc(id)}" data-k="${c.k}" data-v="${i}" aria-label="${esc(c.n)}: ${i} z 5" aria-pressed="${i===cur}">★</button>`;
+  return `<div class="crit"><div class="lab"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></div><div class="pick">${b}</div></div>`;
+}
+
+function render(){
+  if(!loaded)return;
+  const rows=drivers.map(d=>({id:d.id,d,s:stats(d)}))
+    .sort((a,b)=>(b.s.ovr??-1)-(a.s.ovr??-1)||String(a.d.name).localeCompare(String(b.d.name),'pl'));
+  $('count').textContent=`Kierowcy (${rows.length})`;
+  $('status').style.display=rows.length?'none':'block';
+  if(!rows.length)$('status').textContent='Nikogo jeszcze nie ma. Dodaj pierwszego kierowcę.';
+  const y=window.scrollY;
+  $('list').innerHTML=rows.map(({id,d,s})=>{
+    const isOpen=open.has(id);
+    const num=d.num?`<span>#${esc(d.num)}</span>`:'';
+    const mine=myVotes[id]?' · oceniłeś':'';
+    const head=`<button type="button" class="head" data-a="toggle" data-id="${esc(id)}" aria-expanded="${isOpen}">
+      <div class="ovr ${tier(s.ovr)}"><div>${s.ovr??'–'}<small>OVR</small></div></div>
+      <div class="who"><b>${num}${esc(d.name)}</b>${s.voters?`<div class="stars">${starStr(s.sportAvg)}</div><div class="meta">${s.voters} ${s.voters===1?'ocena':s.voters<5?'oceny':'ocen'}${mine}</div>`:`<div class="meta">Brak ocen${mine}</div>`}</div>
+      <div class="chev"></div></button>`;
+    if(!isOpen)return `<div class="drv">${head}</div>`;
+    if(!drafts[id])drafts[id]={...(myVotes[id]||{})};
+    const body=`<div class="body">
+      <div class="sec"><h3>Na torze <em>${s.ovr??'–'}</em></h3><div class="stats">${SPORT.map(c=>statRow(c,s,'')).join('')}</div></div>
+      <div class="sec"><h3>Szatnia <em>${s.vibe??'–'}</em></h3><div class="stats">${statRow(VIBE[0],s,'vibe')}${statRow(VIBE[1],s,'foch')}</div>
+      <p class="hint">VIBE nie wlicza się do OVR. Przy fochu im wyższy pasek, tym gorzej, więc do VIBE liczy się odwrotnie.</p></div>
+      <div class="rate"><h3>Twoja ocena</h3><p class="hint">Kliknij gwiazdkę jeszcze raz, żeby ją skasować. Możesz ocenić tylko część cech.</p>
+        <p class="sub">NA TORZE</p>${SPORT.map(c=>pickRow(id,c)).join('')}
+        <p class="sub">SZATNIA</p>${VIBE.map(c=>pickRow(id,c)).join('')}
+        <div class="acts2"><button type="button" class="btn" data-a="save" data-id="${esc(id)}">Zapisz ocenę</button><span class="msg">${esc(msgs[id]||'')}</span></div>
+      </div>
+      ${admin?`<div class="del">${confirmDel===id?`<span>Na pewno usunąć kartę ${esc(d.name)}?</span><button type="button" class="btn warn sm" data-a="delYes" data-id="${esc(id)}">Tak, usuń</button><button type="button" class="btn ghost sm" data-a="delNo">Nie</button>`:`<button type="button" class="btn ghost sm" data-a="del" data-id="${esc(id)}">Usuń kartę kierowcy</button>`}</div>`:''}
+    </div>`;
+    return `<div class="drv open">${head}${body}</div>`;
+  }).join('');
+  window.scrollTo(0,y);
+}
+
+async function load(){
+  if(busy)return;busy=true;
+  try{
+    const r=await run('getData',me);
+    drivers=r.drivers||[];myVotes=r.mine||{};loaded=true;render();
+  }catch(e){if(!loaded)$('status').textContent='Nie mogę wczytać kierowców. Odśwież stronę.'}
+  busy=false;
+}
+function setMsg(id,t){msgs[id]=t;render()}
+
+async function save(id){
+  const r={};for(const c of ALL){const v=(drafts[id]||{})[c.k];if(v>=1&&v<=5)r[c.k]=v}
+  setMsg(id,'Zapisuję…');
+  try{await run('saveVote',me,id,r);msgs[id]='Zapisane!';await load()}
+  catch(e){setMsg(id,'Nie udało się zapisać. Spróbuj jeszcze raz.')}
+}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a,id=t.dataset.id;
+  if(a==='toggle'){if(open.has(id)){open.delete(id);delete drafts[id]}else open.add(id);render()}
+  else if(a==='star'){const k=t.dataset.k,v=+t.dataset.v;drafts[id]=drafts[id]||{};drafts[id][k]=drafts[id][k]===v?0:v;msgs[id]='';render()}
+  else if(a==='save')save(id);
+  else if(a==='del'){confirmDel=id;render()}
+  else if(a==='delNo'){confirmDel=null;render()}
+  else if(a==='delYes'){confirmDel=null;try{await run('deleteDriver',id,pin);open.delete(id);await load()}catch(err){setMsg(id,'Nie udało się usunąć.')}}
+});
+
+$('openAdd').addEventListener('click',()=>{$('add').classList.add('on');$('fName').focus()});
+$('cancelAdd').addEventListener('click',()=>{$('add').classList.remove('on');$('add').reset()});
+$('add').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('fName').value.trim().slice(0,32),num=$('fNum').value.replace(/\D/g,'').slice(0,3);
+  if(!name)return;
+  const btn=e.submitter;if(btn)btn.disabled=true;
+  try{const id=await run('addDriver',name,num);$('add').reset();$('add').classList.remove('on');open.add(id);await load()}
+  catch(err){$('status').style.display='block';$('status').textContent='Nie udało się dodać kierowcy. Spróbuj jeszcze raz.'}
+  if(btn)btn.disabled=false;
+});
+
+$('admOpen').addEventListener('click',()=>{$('admForm').classList.toggle('on');$('pin').focus()});
+$('admForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=$('pin').value;
+  try{
+    if(await run('checkPin',p)){pin=p;admin=true;try{sessionStorage.setItem('gt7pin',p)}catch(x){}$('admMsg').textContent='Tryb admina włączony.';$('pin').value='';render()}
+    else $('admMsg').textContent='Zły PIN.';
+  }catch(x){$('admMsg').textContent='Błąd połączenia.'}
+});
+
+(async()=>{
+  if(pin){try{admin=await run('checkPin',pin)}catch(e){}}
+  await load();
+  setInterval(()=>{if(!document.hidden&&!open.size)load()},45000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+})();
+}
+</script>
+</body>
+</html>
